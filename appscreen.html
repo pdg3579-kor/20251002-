@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>에어컨 제어 앱</title>
+	<style>
+		@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700&display=swap');
+		body {
+			font-family: 'Noto Sans KR', Arial, sans-serif;
+			background: #f5f5f5;
+			margin: 0;
+			padding: 0;
+			min-height: 100vh;
+			display: flex;
+			flex-direction: column;
+			align-items: center;
+		}
+		.status-bar {
+			width: 100%;
+			max-width: 430px;
+			height: 40px;
+			background: #eaeaea;
+			display: flex;
+			align-items: center;
+			justify-content: space-between;
+			padding: 0 16px;
+			font-size: 16px;
+			color: #444;
+		}
+		.ac-img {
+			width: 180px;
+			margin: 32px auto 16px auto;
+			display: block;
+		}
+		.main-card {
+			background: #fff;
+			border-radius: 16px;
+			box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+			padding: 24px 16px 16px 16px;
+			max-width: 430px;
+			width: 100%;
+			margin-bottom: 16px;
+		}
+		.card-header {
+			display: flex;
+			justify-content: space-between;
+			align-items: center;
+			margin-bottom: 12px;
+		}
+		.card-header .title {
+			font-size: 20px;
+			font-weight: 700;
+		}
+		.power-btn {
+			width: 36px;
+			height: 36px;
+			border-radius: 50%;
+			background: #e0e0e0;
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			cursor: pointer;
+			transition: background 0.2s;
+		}
+		.power-btn.on {
+			background: #4caf50;
+			color: #fff;
+		}
+		.info-row {
+			display: flex;
+			gap: 24px;
+			font-size: 16px;
+			margin-bottom: 12px;
+		}
+		.mode-row {
+			background: #f7f7f7;
+			border-radius: 8px;
+			padding: 10px;
+			font-size: 16px;
+			margin-bottom: 12px;
+		}
+		.temp-control {
+			background: #f7f7f7;
+			border-radius: 8px;
+			padding: 10px;
+			margin-bottom: 12px;
+		}
+		.temp-label {
+			font-size: 15px;
+			margin-bottom: 6px;
+		}
+		.slider-row {
+			display: flex;
+			align-items: center;
+			gap: 10px;
+		}
+		.slider {
+			flex: 1;
+		}
+		.icon-row {
+			display: flex;
+			gap: 12px;
+			margin-bottom: 12px;
+		}
+		.icon-btn {
+			flex: 1;
+			background: #f7f7f7;
+			border-radius: 8px;
+			padding: 16px 0;
+			text-align: center;
+			font-size: 15px;
+			cursor: pointer;
+			border: none;
+			transition: background 0.2s;
+		}
+		.icon-btn.selected {
+			background: #e0f7fa;
+			font-weight: 700;
+		}
+		.option-row {
+			background: #f7f7f7;
+			border-radius: 12px;
+			padding: 12px 16px;
+			display: flex;
+			flex-direction: column;
+			gap: 10px;
+		}
+		.toggle-row {
+			display: flex;
+			align-items: center;
+			justify-content: space-between;
+			font-size: 16px;
+		}
+		.toggle-switch {
+			position: relative;
+			width: 40px;
+			height: 22px;
+		}
+		.toggle-switch input {
+			opacity: 0;
+			width: 0;
+			height: 0;
+		}
+		.slider-switch {
+			position: absolute;
+			cursor: pointer;
+			top: 0; left: 0;
+			right: 0; bottom: 0;
+			background: #ccc;
+			border-radius: 22px;
+			transition: .4s;
+		}
+		.slider-switch:before {
+			position: absolute;
+			content: "";
+			height: 18px;
+			width: 18px;
+			left: 2px;
+			bottom: 2px;
+			background: white;
+			border-radius: 50%;
+			transition: .4s;
+		}
+		.toggle-switch input:checked + .slider-switch {
+			background: #4caf50;
+		}
+		.toggle-switch input:checked + .slider-switch:before {
+			transform: translateX(18px);
+		}
+		.nav-bar {
+			width: 100%;
+			max-width: 430px;
+			background: #eaeaea;
+			display: flex;
+			justify-content: space-around;
+			align-items: center;
+			height: 54px;
+			position: fixed;
+			bottom: 0;
+			left: 50%;
+			transform: translateX(-50%);
+			font-size: 18px;
+			font-weight: 500;
+			color: #888;
+		}
+		.nav-bar .active {
+			color: #222;
+			font-weight: 700;
+		}
+	</style>
+</head>
+<body>
+	<div class="status-bar">
+		<span>05:06</span>
+		<span>
+			<svg width="22" height="22" viewBox="0 0 22 22" style="vertical-align:middle"><circle cx="11" cy="11" r="10" fill="#bbb"/></svg>
+			<svg width="22" height="22" viewBox="0 0 22 22" style="vertical-align:middle"><rect x="4" y="8" width="14" height="6" rx="2" fill="#bbb"/></svg>
+		</span>
+	</div>
+	<img src="https://cdn-icons-png.flaticon.com/512/2933/2933811.png" alt="에어컨" class="ac-img">
+	<div class="main-card">
+		<div class="card-header">
+			<span class="title" id="powerState">켜짐</span>
+			<div class="power-btn on" id="powerBtn">
+				<svg width="22" height="22" viewBox="0 0 22 22"><circle cx="11" cy="11" r="10" fill="none" stroke="#444" stroke-width="2"/><rect x="10" y="5" width="2" height="7" rx="1" fill="#444"/></svg>
+			</div>
+		</div>
+		<div class="info-row">
+			<span>온도 <span id="currentTemp">30</span>℃</span>
+			<span>습도 <span id="currentHumid">52</span>%</span>
+		</div>
+		<div class="mode-row">
+			<span id="mode">냉방</span>
+		</div>
+		<div class="temp-control">
+			<div class="temp-label">희망 온도 <span id="setTemp">28</span>℃</div>
+			<div class="slider-row">
+				<button id="tempDown">➖</button>
+				<input type="range" min="16" max="30" value="28" class="slider" id="tempSlider">
+				<button id="tempUp">➕</button>
+			</div>
+		</div>
+		<div class="icon-row">
+			<button class="icon-btn selected" id="windNature">바람 세기<br>자연풍</button>
+			<button class="icon-btn" id="windDir">바람 방향<br>상하좌우 바람</button>
+		</div>
+		<div class="option-row">
+			<div class="toggle-row">
+				<span>무풍</span>
+				<label class="toggle-switch">
+					<input type="checkbox" id="optSilent" checked>
+					<span class="slider-switch"></span>
+				</label>
+			</div>
+			<div class="toggle-row">
+				<span>정음</span>
+				<label class="toggle-switch">
+					<input type="checkbox" id="optQuiet">
+					<span class="slider-switch"></span>
+				</label>
+			</div>
+			<div class="toggle-row">
+				<span>절전</span>
+				<label class="toggle-switch">
+					<input type="checkbox" id="optEco">
+					<span class="slider-switch"></span>
+				</label>
+			</div>
+		</div>
+	</div>
+	<div class="nav-bar">
+		<span class="active">기기 제어</span>
+		<span>서비스</span>
+	</div>
+	<script>
+		// 전원 버튼
+		const powerBtn = document.getElementById('powerBtn');
+		const powerState = document.getElementById('powerState');
+		let isPowerOn = true;
+		powerBtn.onclick = function() {
+			isPowerOn = !isPowerOn;
+			powerBtn.classList.toggle('on', isPowerOn);
+			powerState.textContent = isPowerOn ? '켜짐' : '꺼짐';
+		};
+
+		// 온도 조절
+		const tempSlider = document.getElementById('tempSlider');
+		const setTemp = document.getElementById('setTemp');
+		document.getElementById('tempDown').onclick = function() {
+			let v = Math.max(16, parseInt(tempSlider.value) - 1);
+			tempSlider.value = v;
+			setTemp.textContent = v;
+		};
+		document.getElementById('tempUp').onclick = function() {
+			let v = Math.min(30, parseInt(tempSlider.value) + 1);
+			tempSlider.value = v;
+			setTemp.textContent = v;
+		};
+		tempSlider.oninput = function() {
+			setTemp.textContent = tempSlider.value;
+		};
+
+		// 바람 세기/방향 선택
+		const windNature = document.getElementById('windNature');
+		const windDir = document.getElementById('windDir');
+		windNature.onclick = function() {
+			windNature.classList.add('selected');
+			windDir.classList.remove('selected');
+		};
+		windDir.onclick = function() {
+			windDir.classList.add('selected');
+			windNature.classList.remove('selected');
+		};
+		// 옵션 토글은 기본 HTML로 동작
+	</script>
+</body>
+</html>
